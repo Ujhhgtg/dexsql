@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 publishes every module at version 0.1.0 to Maven Central.
+# Pushing a tag such as v0.2.0 publishes every module at version 0.2.0 to mvn.pkgs.ujhhgtg.dev.
 on:
   push:
     tags: ["v*"]
@@ -15,7 +15,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: maven-central
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -48,14 +47,12 @@ jobs:
       - name: Test
         run: ./gradlew build --console=plain -PVERSION_NAME=${{ steps.version.outputs.version }}
 
-      - name: Publish to Maven Central
+      - name: Publish to mvn.pkgs.ujhhgtg.dev
         env:
           ORG_GRADLE_PROJECT_VERSION_NAME: ${{ steps.version.outputs.version }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache --console=plain
+          UJHHGTG_MVN_USERNAME: ${{ secrets.UJHHGTG_MVN_USERNAME }}
+          UJHHGTG_MVN_PASSWORD: ${{ secrets.UJHHGTG_MVN_PASSWORD }}
+        run: ./gradlew publishAllPublicationsToUjhhgtgMvnRepository --no-configuration-cache --console=plain
 
       - name: Create GitHub release
         env:

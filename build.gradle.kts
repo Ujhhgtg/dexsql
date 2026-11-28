@@ -1,4 +1,4 @@
-import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import org.gradle.api.publish.PublishingExtension
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
@@ -19,14 +19,27 @@ spotless {
     }
 }
 
-// Every published module goes to the Central Portal. Signing is enabled only when a key is
-// supplied (ORG_GRADLE_PROJECT_signingInMemoryKey in CI), so publishToMavenLocal works without one.
+// Every published module goes to the personal Maven registry (mvn.pkgs.ujhhgtg.dev).
 subprojects {
-    plugins.withId("com.vanniktech.maven.publish") {
-        extensions.configure<MavenPublishBaseExtension> {
-            publishToMavenCentral()
-            if (providers.gradleProperty("signingInMemoryKey").isPresent) {
-                signAllPublications()
+    plugins.withId("maven-publish") {
+        extensions.configure<PublishingExtension> {
+            repositories {
+                maven {
+                    name = "ujhhgtgMvn"
+                    url = uri("https://mvn.pkgs.ujhhgtg.dev/")
+                    credentials {
+                        username =
+                            providers
+                                .gradleProperty("ujhhgtgMvnUsername")
+                                .orElse(providers.environmentVariable("UJHHGTG_MVN_USERNAME"))
+                                .orNull
+                        password =
+                            providers
+                                .gradleProperty("ujhhgtgMvnPassword")
+                                .orElse(providers.environmentVariable("UJHHGTG_MVN_PASSWORD"))
+                                .orNull
+                    }
+                }
             }
         }
     }
